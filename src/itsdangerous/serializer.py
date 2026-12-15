@@ -325,9 +325,7 @@ class Serializer(t.Generic[_TSerialized]):
         """
         f.write(self.dumps(obj, salt))
 
-    def loads(
-        self, s: str | bytes, salt: str | bytes | None = None, **kwargs: t.Any
-    ) -> t.Any:
+    def loads(self, s: str | bytes, salt: str | bytes | None = None) -> t.Any:
         """Reverse of :meth:`dumps`. Raises :exc:`.BadSignature` if the
         signature validation fails.
         """
@@ -378,7 +376,10 @@ class Serializer(t.Generic[_TSerialized]):
             load_kwargs = {}
 
         try:
-            return True, self.loads(s, salt=salt, **load_kwargs)
+            if load_kwargs:
+                return True, self.loads(s, salt=salt, **load_kwargs)
+
+            return True, self.loads(s, salt=salt)
         except BadSignature as e:
             if e.payload is None:
                 return False, None
